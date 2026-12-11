@@ -1,0 +1,1 @@
+import {useQuery} from "@tanstack/react-query";import {getAllPosts} from "@/services/post/post.service";export default function usePosts(filters={}){return useQuery({queryKey:["posts",filters],queryFn:()=>getAllPosts(1,12,filters),staleTime:30000,refetchOnWindowFocus:true});}

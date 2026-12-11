@@ -1,0 +1,1 @@
+import express from "express";import authMiddleware from "../../middleware/auth.middleware.js";import {createReport} from "./report.controller.js";const router=express.Router();router.post("/posts/:postId",authMiddleware,createReport);export default router;

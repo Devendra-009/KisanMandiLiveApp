@@ -1,0 +1,5 @@
+import mongoose from "mongoose";
+import Report from "./report.model.js";
+import Post from "../post/post.model.js";
+import ApiError from "../../utils/ApiError.js";
+export const createReportService=async({postId,reporterId,reason,details})=>{if(!mongoose.Types.ObjectId.isValid(postId))throw new ApiError(400,"Invalid post ID");if(!["Fake price","Misleading information","Wrong crop","Spam","Other"].includes(reason))throw new ApiError(400,"Invalid report reason");const post=await Post.findById(postId);if(!post||!post.isActive)throw new ApiError(404,"Post not found");try{const report=await Report.create({post:postId,reporter:reporterId,reason,details});await Post.findByIdAndUpdate(postId,{$inc:{reportsCount:1}});return report;}catch(e){if(e?.code===11000)throw new ApiError(409,"You have already reported this post");throw e;}};

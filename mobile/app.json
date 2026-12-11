@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "KisanMandi Live",
+    "slug": "kisanmandi-live-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "kisanmandi",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.kisanmandi.live",
+      "softwareKeyboardLayoutMode": "resize",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.kisanmandi.live",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "KisanMandi Live uses your camera to add crop photos to posts.",
+        "NSPhotoLibraryUsageDescription": "KisanMandi Live needs photo library access to upload crop images.",
+        "NSLocationWhenInUseUsageDescription": "KisanMandi Live uses your location to find nearby mandis."
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow KisanMandi Live to select crop photos."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#176B3A"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow KisanMandi Live to find nearby mandis."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_YOUR_EAS_PROJECT_ID"
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+import {QueryClient} from "@tanstack/react-query";const queryClient=new QueryClient({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:true},mutations:{retry:0}}});export default queryClient;

@@ -1,0 +1,1 @@
+import api from "@/api/axios";export const reportPost=async(postId,data)=>(await api.post(`/reports/posts/${postId}`,data)).data;

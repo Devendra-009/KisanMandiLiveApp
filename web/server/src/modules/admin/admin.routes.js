@@ -1,0 +1,23 @@
+import express from "express";
+import authMiddleware from "../../middleware/auth.middleware.js";
+import roleMiddleware from "../../middleware/role.middleware.js";
+import { getDashboardStats, getAdminCrops, getAdminMandis, getAllUsers, blockUser, unblockUser, getAdminPosts, moderatePost, getReports, reviewReport, createCropAdmin, toggleCrop, createMandiAdmin, toggleMandi, getAuditLogs } from "./admin.controller.js";
+
+const router = express.Router();
+router.use(authMiddleware, roleMiddleware("admin"));
+router.get("/dashboard", getDashboardStats);
+router.get("/users", getAllUsers);
+router.patch("/users/:userId/block", blockUser);
+router.patch("/users/:userId/unblock", unblockUser);
+router.get("/posts", getAdminPosts);
+router.patch("/posts/:postId/moderate", moderatePost);
+router.get("/reports", getReports);
+router.patch("/reports/:reportId/review", reviewReport);
+router.get("/crops", getAdminCrops);
+router.post("/crops", createCropAdmin);
+router.patch("/crops/:cropId", toggleCrop);
+router.get("/mandis", getAdminMandis);
+router.post("/mandis", createMandiAdmin);
+router.patch("/mandis/:mandiId", toggleMandi);
+router.get("/audit-logs", getAuditLogs);
+export default router;
