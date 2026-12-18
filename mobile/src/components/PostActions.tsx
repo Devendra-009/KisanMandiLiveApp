@@ -23,7 +23,7 @@ export function PostActions({ post }: { post: CropPost }) {
     onSuccess: result => {
       const update = (current: CropPost) => ({ ...current, likes: result.likes, liked: !liked });
       cache.setQueryData<CropPost>(['post', post._id], current => current && update(current));
-      cache.setQueriesData<InfiniteData<PostPage>>({ queryKey: ['posts', 'home'] }, data => data && ({
+      for (const queryKey of [['posts', 'home'], ['my-posts']]) cache.setQueriesData<InfiniteData<PostPage>>({ queryKey }, data => data && ({
         ...data, pages: data.pages.map(page => ({ ...page, posts: page.posts.map(item => item._id === post._id ? update(item) : item) })),
       }));
       for (const key of ['crop-posts']) {

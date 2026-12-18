@@ -8,3 +8,11 @@ ios/
 .env.*.local
 *.log
 .DS_Store
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.jks
+*.keystore
+*.p12

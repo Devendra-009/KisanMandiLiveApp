@@ -9,7 +9,7 @@ export const createPostService = async (data) => {
   if (!data.images?.length) throw new ApiError(400, "At least one crop image is required");
   try {
     const [crop, mandi] = await Promise.all([
-      Crop.exists({ _id: data.crop, isActive: true }),
+      data.crop ? Crop.exists({ _id: data.crop, isActive: true }) : true,
       Mandi.exists({ _id: data.mandi, isActive: true }),
     ]);
     if (!crop || !mandi) throw new ApiError(400, "Choose an active crop and mandi.");

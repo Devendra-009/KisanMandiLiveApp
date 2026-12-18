@@ -47,7 +47,6 @@ export const API_ROUTES = {
     read: (userId: string) => `/chats/conversation/${encodeURIComponent(userId)}/read`
   },
   notifications: { list: '/notifications', read: (id: string) => `/notifications/${encodeURIComponent(id)}/read` },
-  ai: { cropPrediction: '/ai/predict-crop' },
   moderation: { reports: '/admin/reports', resolveReport: (id: string) => `/admin/reports/${encodeURIComponent(id)}/review` },
   admin: { dashboard: '/admin/dashboard', crops: '/admin/crops', mandis: '/admin/mandis' }
 } as const;

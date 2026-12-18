@@ -11,7 +11,7 @@ const postSchema = new mongoose.Schema(
     crop: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Crop",
-      required: true,
+      default: null,
     },
 
     mandi: {

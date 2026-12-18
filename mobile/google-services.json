@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "520668616043",
+    "project_id": "kisanmandi-live",
+    "storage_bucket": "kisanmandi-live.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:520668616043:android:b8406a09f1db678acbe82e",
+        "android_client_info": {
+          "package_name": "com.kisanmandi.live"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvAcGdjFXakyXGbvsuXFmCpu5Y6koRcvY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

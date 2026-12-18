@@ -52,7 +52,7 @@ export const getAllPostsService = async ({
   const pageSize = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 12));
   const sortQuery = Object.hasOwn(sorts, sort) ? sorts[sort] : sorts.latest;
   const [posts, totalPosts] = await Promise.all([
-    Post.find(query)
+    Post.find(query).select("-moderationNote")
       .populate("farmer", "fullName profileImage role isVerifiedFarmer")
       .populate("crop", "name nameHi category image")
       .populate("mandi", "name nameHi district state address")

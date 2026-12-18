@@ -1,7 +1,7 @@
 import express from "express";
 import authMiddleware from "../../middleware/auth.middleware.js";
 import roleMiddleware from "../../middleware/role.middleware.js";
-import { getDashboardStats, getAdminCrops, getAdminMandis, getAllUsers, blockUser, unblockUser, getAdminPosts, moderatePost, getReports, reviewReport, createCropAdmin, toggleCrop, createMandiAdmin, toggleMandi, getAuditLogs } from "./admin.controller.js";
+import { getDashboardStats, getAdminCrops, getAdminMandis, getAllUsers, blockUser, unblockUser, getAdminPosts, getAdminPost, moderatePost, getReports, reviewReport, createCropAdmin, toggleCrop, createMandiAdmin, toggleMandi, getAuditLogs } from "./admin.controller.js";
 
 const router = express.Router();
 router.use(authMiddleware, roleMiddleware("admin"));
@@ -10,6 +10,7 @@ router.get("/users", getAllUsers);
 router.patch("/users/:userId/block", blockUser);
 router.patch("/users/:userId/unblock", unblockUser);
 router.get("/posts", getAdminPosts);
+router.get("/posts/:postId", getAdminPost);
 router.patch("/posts/:postId/moderate", moderatePost);
 router.get("/reports", getReports);
 router.patch("/reports/:reportId/review", reviewReport);

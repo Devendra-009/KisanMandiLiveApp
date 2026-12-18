@@ -1,3 +1,4 @@
+import { LocationFields } from '../components/LocationFields';
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -68,8 +69,9 @@ export default function AdminPanelScreen({ navigation }: Props) {
       <Field label={copy('English name')} value={draft.name} maxLength={120} onChangeText={name => setDraft({ ...draft, name })}/>
       <Field label={copy('Hindi name')} value={draft.nameHi} maxLength={120} onChangeText={nameHi => setDraft({ ...draft, nameHi })}/>
       {section === 'mandis' && <>
-        <Field label={copy('District')} value={draft.district} onChangeText={district => setDraft({ ...draft, district })}/>
-        <Field label={copy('State')} value={draft.state} onChangeText={state => setDraft({ ...draft, state })}/>
+        <LocationFields state={draft.state} district={draft.district}
+          onState={state => setDraft(current => ({...current,state}))}
+          onDistrict={district => setDraft(current => ({...current,district}))}/>
       </>}
       <Button title={copy('Add')} loading={create.isPending}
         disabled={!draft.name.trim() || !draft.nameHi.trim() || (section === 'mandis' && (!draft.district.trim() || !draft.state.trim()))}
@@ -93,6 +95,7 @@ export default function AdminPanelScreen({ navigation }: Props) {
           <View style={[styles.row, { gap: 8, marginTop: 9, flexWrap: 'wrap' }]}>
             {section === 'users' && item._id !== entityId(viewer) && <Button title={copy(item.isBlocked ? 'Unblock user' : 'Block user')}
               disabled={busy} secondary onPress={() => confirm(item.isBlocked ? 'Unblock user' : 'Block user', path + (item.isBlocked ? '/unblock' : '/block'))}/>}
+            {section === 'posts' && <Button title={copy('Review full post')} secondary onPress={() => navigation.navigate('PostDetail', { postId: item._id, moderation: true })}/>}
             {section === 'posts' && item.isActive !== false && <Button title={copy('Remove post')} secondary disabled={busy}
               onPress={() => confirm('Remove post', path + '/moderate', { status: 'rejected' })}/>}
             {section === 'posts' && item.isActive === false && <Text style={styles.subtitle}>{copy('Removed')}</Text>}

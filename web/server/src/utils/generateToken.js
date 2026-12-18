@@ -1,16 +1,16 @@
 import jwt from "jsonwebtoken";
 
-const generateToken = (userId) => {
+const generateToken = (userId, sessionVersion = 0) => {
 
     return jwt.sign(
 
-        { id: userId },
+        { id: userId, v: sessionVersion },
 
         process.env.JWT_SECRET,
 
         {
 
-            expiresIn: "7d"
+            algorithm: "HS256", expiresIn: "7d"
 
         }
 

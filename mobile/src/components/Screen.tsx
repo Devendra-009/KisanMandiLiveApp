@@ -2,10 +2,10 @@ import React, { createContext, useCallback, useEffect, useRef } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, TextInput, StyleSheet, View, ViewStyle, ScrollViewProps, StatusBar } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { usePreferencesStore } from '../stores/preferencesStore';
-const lightColors = { primary: '#176B3A', primaryDark: '#0F512B', light: '#E5F2E7', bg: '#F5F8F3', card: '#FFFFFF', text: '#26352D', muted: '#718078', border: '#E2E9E2', danger: '#C0392B', orange: '#9C5305', onAccent: '#FFFFFF', accent: '#176B3A', heart: '#BE3448', bookmark: '#855600' };
+const lightColors = { primary: '#176B3A', primaryDark: '#0F512B', light: '#E5F2E7', bg: '#F5F8F3', card: '#FFFFFF', text: '#26352D', muted: '#53665C', border: '#E2E9E2', danger: '#C0392B', orange: '#9C5305', onAccent: '#FFFFFF', accent: '#176B3A', heart: '#BE3448', bookmark: '#855600' };
 const darkColors = {
-  primary: '#94DDB0', primaryDark: '#B2EFC7', light: '#21382A', bg: '#101A14',
-  card: '#18271E', text: '#EFF6F0', muted: '#B3C7B9', border: '#405649',
+  primary: '#9AE1BA', primaryDark: '#B2EFC7', light: '#283B3C', bg: '#101819',
+  card: '#1C292B', text: '#F4FAF8', muted: '#C3D4D0', border: '#526968',
   danger: '#FF9E96', orange: '#FFBF72', onAccent: '#FFFFFF',
   accent: '#176B3A', heart: '#FF9AA7', bookmark: '#FFD27A',
 };

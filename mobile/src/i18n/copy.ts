@@ -1,6 +1,20 @@
 import { usePreferencesStore } from '../stores/preferencesStore';
 
 const hindi: Record<string, string> = {
+  "Select state": "राज्य चुनें",
+  "Select district": "ज़िला चुनें",
+  "Enter district manually": "ज़िले का नाम लिखें",
+  "Crop (optional)": "फसल (वैकल्पिक)",
+  "Clear crop": "फसल हटाएँ",
+  "My posts": "मेरी पोस्ट",
+  "No posts yet": "अभी कोई पोस्ट नहीं है",
+  "Review full post": "पूरी पोस्ट देखें",
+  "Remove post as admin": "एडमिन के रूप में पोस्ट हटाएँ",
+  "Send reset code": "रीसेट कोड भेजें",
+  "Reset code": "रीसेट कोड",
+  "New password": "नया पासवर्ड",
+  "Confirm password": "पासवर्ड की पुष्टि करें",
+  "Use another email": "दूसरा ईमेल इस्तेमाल करें",
   "Reload app": "ऐप दोबारा खोलें",
   "Something went wrong": "कुछ गड़बड़ हुई",
   "The screen encountered an unexpected error. Restart this screen to continue.": "इस स्क्रीन में समस्या आई। जारी रखने के लिए इसे दोबारा खोलें।",

@@ -382,3 +382,20 @@ html.dark .border { border-color: #23372c; }
   .chat-message-row { margin: .2rem 0; }
   .chat-bubble { max-width: 88%; }
 }
+
+/* Shared contrast for native controls and older screens that use utility colors. */
+html.dark { --km-bg: #101819; --km-panel: #1c292b; --km-border: #526968; --km-text: #f4faf8; --km-muted: #c3d4d0; }
+html.dark body, html.dark .auth-shell { background: var(--km-bg); color: var(--km-text); }
+html.dark :is(.card,.post-card,.topbar,.sidebar,.mobile-bottom-nav,.auth-panel,[role="dialog"]) {
+  background: var(--km-panel); border-color: var(--km-border); color: var(--km-text);
+}
+html.dark :is(.bg-white,.bg-slate-50,.bg-slate-100,.hover\:bg-slate-100:hover) { background-color: #283b3c; }
+html.dark :is(.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--km-text); }
+html.dark :is(.text-slate-600,.text-slate-500,.text-slate-400) { color: var(--km-muted); }
+html.dark :is(.border-slate-100,.border-slate-200) { border-color: var(--km-border); }
+html.dark :is(.text-green-700,.text-emerald-700):not(.bg-green-50):not(.bg-green-100) { color: #9ae1ba; }
+html.dark :is(input,textarea,select):not([type="checkbox"]):not([type="radio"]) {
+  background-color: #101819; color: var(--km-text); border-color: var(--km-border);
+}
+html.dark :is(input,textarea)::placeholder { color: #adbfbc; }
+:focus-visible { outline: 2px solid #25985e; outline-offset: 2px; }

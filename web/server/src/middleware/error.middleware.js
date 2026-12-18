@@ -7,11 +7,11 @@ const errorHandler = (err, req, res, _next) => {
       ? 400
       : err instanceof multer.MulterError
         ? 400
-        : err?.statusCode || (err?.name === "ValidationError" ? 400 : err?.code === 11000 ? 409 : 500);
+        : err?.statusCode || (["ValidationError", "CastError"].includes(err?.name) ? 400 : err?.code === 11000 ? 409 : 500);
 
   // Expected client/auth/validation errors should not flood the server console.
   if (statusCode >= 500) {
-    console.error(JSON.stringify({ level: "error", event: "request_failed", requestId: req.requestId, method: req.method, path: req.originalUrl, message: err.message, stack: process.env.NODE_ENV === "production" ? undefined : err.stack }));
+    console.error(JSON.stringify({ level: "error", event: "request_failed", requestId: req.requestId, method: req.method, path: req.path, message: err.message, stack: process.env.NODE_ENV === "production" ? undefined : err.stack }));
   }
 
   if (err instanceof ZodError) {

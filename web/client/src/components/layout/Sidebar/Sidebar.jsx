@@ -22,7 +22,7 @@ export default function Sidebar({ open, onClose }) {
         </div>
         <div className="shrink-0 px-4"><div className="sidebar-profile-card">
           <img src={user?.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || "User")}&background=f0fdf4&color=166534`} className="h-11 w-11 rounded-full object-cover" alt="Profile"/>
-          <div className="min-w-0"><p className="truncate text-sm font-bold">{user?.fullName || "User"}</p><p className="truncate text-xs capitalize text-slate-500">{user?.role || "buyer"}</p></div>
+          <div className="min-w-0"><p className="truncate text-sm font-bold">{user?.fullName || "User"}</p><p className="truncate text-xs capitalize text-slate-500">{user?.role || "farmer"}</p></div>
         </div></div>
         <nav className="sidebar-scroll mt-4 space-y-5 px-3 pb-4">
           <NavGroup items={primary} close={onClose}/>

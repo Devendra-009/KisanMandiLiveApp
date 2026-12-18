@@ -246,7 +246,7 @@ export default function Chat() {
                 <div className="chat-empty">
                   <span className="chat-empty-icon"><MessageCircle size={24} /></span>
                   <h2>Start a conversation</h2>
-                  <p>Search a farmer or buyer to discuss crops, prices and mandi details.</p>
+                  <p>Search another farmer to discuss crops, prices and mandi details.</p>
                 </div>
               )}
             </div>

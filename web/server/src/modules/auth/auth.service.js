@@ -1,3 +1,4 @@
+import { verifyGoogleIdentity } from "./googleIdentity.js";
 import crypto from "crypto";
 import User from "../user/user.model.js";
 import ApiError from "../../utils/ApiError.js";
@@ -16,7 +17,7 @@ export const registerUserService = async (data) => {
     if (existingEmail) throw new ApiError(409, "Email already exists");
   }
 
-  const role = ["farmer", "buyer"].includes(data.role) ? data.role : "buyer";
+  const role = "farmer";
 
   const user = await User.create({
     ...data,
@@ -40,40 +41,20 @@ export const loginUserService = async ({ identifier, password }) => {
   if (!(await user.comparePassword(password))) {
     throw new ApiError(401, "Invalid email/phone or password");
   }
-  if (user.isBlocked) {
+  if (user.isBlocked || user.isActive === false) {
     throw new ApiError(403, "Your account has been blocked by the administrator.");
   }
 
   return user;
 };
 
-export const loginWithGoogleService = async ({ credential, role = "buyer" }) => {
+export const loginWithGoogleService = async ({ credential }, { nonce, audience } = {}) => {
   const clientIds = [process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_MOBILE_CLIENT_IDS]
     .filter(Boolean).flatMap((value) => value.split(",").map((id) => id.trim()).filter(Boolean));
   if (!clientIds.length) throw new ApiError(500, "GOOGLE_CLIENT_ID is missing in server/.env");
-  if (!credential) throw new ApiError(400, "Google credential is required");
+  if (typeof credential !== "string" || credential.length > 8192 || !credential) throw new ApiError(400, "Google credential is required");
 
-  let payload;
-
-  try {
-    const response = await fetch(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
-    );
-
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      console.error("Google token verification failed:", body);
-      throw new Error("Google token rejected");
-    }
-    payload = body;
-  } catch (error) {
-    console.error("Google verification error:", error.message);
-    throw new ApiError(401, "Invalid Google credential");
-  }
-
-  if (!clientIds.includes(payload.aud)) {
-    throw new ApiError(401, "Google Client ID does not match");
-  }
+  const payload = await verifyGoogleIdentity(credential, audience || clientIds, nonce);
 
   if (!payload.sub || !payload.email) {
     throw new ApiError(401, "Google account information is incomplete");
@@ -85,10 +66,13 @@ export const loginWithGoogleService = async ({ credential, role = "buyer" }) => 
 
   const googleId = payload.sub;
   const email = payload.email.trim().toLowerCase();
-  const safeRole = ["farmer", "buyer"].includes(role) ? role : "buyer";
+  const safeRole = "farmer";
 
   let user = await User.findOne({ googleId });
-  if (!user) user = await User.findOne({ email });
+  if (user?.isBlocked || user?.isActive === false) throw new ApiError(403, "Account unavailable");
+  if (!user && await User.exists({ email })) {
+    throw new ApiError(409, "Use the original sign-in method for this account.");
+  }
 
   if (!user) {
     user = await User.create({
@@ -110,7 +94,7 @@ export const loginWithGoogleService = async ({ credential, role = "buyer" }) => 
     await user.save();
   }
 
-  if (user.isBlocked) {
+  if (user.isBlocked || user.isActive === false) {
     throw new ApiError(403, "Your account has been blocked by the administrator.");
   }
 

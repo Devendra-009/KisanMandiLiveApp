@@ -2,9 +2,9 @@ import { z } from "zod";
 
 export const createPostSchema = z.object({
 
-    crop: z.string().min(1, "Crop is required"),
+    crop: z.string().trim().regex(/^[a-f0-9]{24}$/i).optional(),
 
-    mandi: z.string().min(1, "Mandi is required"),
+    mandi: z.string().trim().regex(/^[a-f0-9]{24}$/i),
 
     price: z.coerce.number({
             invalid_type_error: "Price must be a number"
@@ -15,7 +15,7 @@ export const createPostSchema = z.object({
 
     quality: z.enum(["A", "B", "C"]),
 
-    description: z.string().optional()
+    description: z.string().trim().max(4000).optional()
 
 });
 export const updatePostSchema = createPostSchema.partial();

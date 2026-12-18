@@ -1,6 +1,7 @@
 import asyncHandler from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import ApiError from "../../utils/ApiError.js";
+import { disconnectUserSockets } from "../../socket/socket.js";
 import User from "../user/user.model.js";
 import Post from "../post/post.model.js";
 import Comment from "../comment/comment.model.js";
@@ -21,6 +22,7 @@ const setBlocked = (blocked) => asyncHandler(async (req, res) => {
   if (String(req.user._id) === req.params.userId) throw new ApiError(400, "Administrators cannot change their own access here.");
   const user = await User.findByIdAndUpdate(req.params.userId, { isBlocked: blocked }, { new: true }).select("-password");
   if (!user) throw new ApiError(404, "User not found");
+  if (blocked) disconnectUserSockets(user._id);
   await audit(req, blocked ? "user.blocked" : "user.unblocked", "User", user._id, { email: user.email });
   res.json(new ApiResponse(200, blocked ? "User blocked successfully" : "User unblocked successfully", user));
 });
@@ -59,3 +61,11 @@ export const toggleCrop = asyncHandler(async (req, res) => { const crop = await 
 export const createMandiAdmin = asyncHandler(async (req, res) => { const data = { name: String(req.body.name || "").trim(), nameHi: String(req.body.nameHi || "").trim().slice(0, 120), district: String(req.body.district || "").trim(), state: String(req.body.state || "").trim(), address: String(req.body.address || "").trim(), isActive: true }; if (!data.name || !data.district || !data.state) throw new ApiError(400, "Name, district and state are required"); if (await Mandi.findOne({ name: data.name, district: data.district, state: data.state })) throw new ApiError(409, "Mandi already exists"); const mandi = await Mandi.create(data); await audit(req, "mandi.created", "Mandi", mandi._id, { name: mandi.name }); res.status(201).json(new ApiResponse(201, "Mandi created", mandi)); });
 export const toggleMandi = asyncHandler(async (req, res) => { const mandi = await Mandi.findByIdAndUpdate(req.params.mandiId, catalogChanges(req.body), { new: true }); if (!mandi) throw new ApiError(404, "Mandi not found"); await audit(req, "mandi.updated", "Mandi", mandi._id, { isActive: mandi.isActive }); res.json(new ApiResponse(200, "Mandi updated", mandi)); });
 export const getAuditLogs = asyncHandler(async (_req, res) => res.json(new ApiResponse(200, "Audit logs fetched successfully", await AuditLog.find().populate("actor", "fullName email role").sort({ createdAt: -1 }).limit(500))));
+
+export const getAdminPost = asyncHandler(async (req, res) => {
+  const post = await Post.findById(req.params.postId)
+    .populate("farmer", "fullName profileImage")
+    .populate("crop", "name nameHi").populate("mandi", "name nameHi district state").lean();
+  if (!post) throw new ApiError(404, "Post not found");
+  res.json(new ApiResponse(200, "Post detail", post));
+});

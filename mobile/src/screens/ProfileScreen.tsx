@@ -40,6 +40,7 @@ export default function ProfileScreen({ navigation }: NativeStackScreenProps<Roo
         onPress={() => navigation.navigate('Followers', { userId: id, mode: 'following' })}/>
     </View>
     <View style={{ gap: 9 }}>
+      <Button title={copy("My posts")} onPress={() => navigation.navigate("MyPosts")}/>
       <Button title={copy('Settings & edit profile')} onPress={() => navigation.navigate('Settings')}/>
       {user?.role === 'admin' && <Button title={copy('Admin')} secondary onPress={() => navigation.navigate('AdminPanel')}/>}
       <Button title={copy('Log out')} secondary onPress={confirmLogout}/>

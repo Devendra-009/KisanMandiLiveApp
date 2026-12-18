@@ -1,13 +1,15 @@
 import multer from "multer";
 import fs from "fs";
-import path from "path";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { randomUUID } from "node:crypto";
 
 // Upload folder
-const uploadDir = "uploads";
+const uploadDir = path.join(tmpdir(), "kisan-mandi-live-uploads");
 
 // Create uploads folder automatically
 if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir);
+    fs.mkdirSync(uploadDir, { recursive: true, mode: 0o700 });
 }
 
 // Storage configuration
@@ -21,11 +23,7 @@ const storage = multer.diskStorage({
 
     filename(req, file, cb) {
 
-        const uniqueName =
-            Date.now() +
-            "-" +
-            Math.round(Math.random() * 1e9) +
-            path.extname(file.originalname);
+        const uniqueName = randomUUID();
 
         cb(null, uniqueName);
 
@@ -69,7 +67,7 @@ const upload = multer({
 
     limits: {
 
-        fileSize: 5 * 1024 * 1024
+        fileSize: 5 * 1024 * 1024, files: 5, fields: 20, fieldSize: 24 * 1024
 
     }
 

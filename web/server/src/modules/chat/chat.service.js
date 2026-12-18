@@ -1,3 +1,4 @@
+import { encryptMessage, readableMessage } from "./chat.crypto.js";
 import mongoose from "mongoose";
 import {getIO} from "../../socket/socket.js";
 
@@ -52,10 +53,10 @@ export const sendMessageService = async ({
     // Validate message
     // --------------------------------------------------
 
-    if (!message?.trim()) {
+    if (typeof message !== "string" || !message.trim() || message.trim().length > 2000) {
         throw new ApiError(
             400,
-            "Message cannot be empty"
+            "Enter a message of 1 to 2000 characters"
         );
     }
 
@@ -115,11 +116,14 @@ export const sendMessageService = async ({
     // Create message
     // --------------------------------------------------
 
+    const messageId = new mongoose.Types.ObjectId();
     const newMessage =
         await Message.create({
             sender,
             receiver,
-            message: message.trim(),
+            _id: messageId,
+            message: encryptMessage(message.trim(), messageId, sender, receiver),
+            messageEncrypted: true,
         });
 
 
@@ -178,12 +182,12 @@ export const sendMessageService = async ({
     try {
         const io = getIO();
         const chatId = [String(sender), String(receiver)].sort().join("_");
-        io.to(`chat:${chatId}`).emit("receiveMessage", populatedMessage);
+        io.to(`chat:${chatId}`).emit("receiveMessage", readableMessage(populatedMessage));
     } catch (error) {
         console.error("Realtime message emit failed:", error.message);
     }
 
-    return populatedMessage;
+    return readableMessage(populatedMessage);
 };
 
 
@@ -265,7 +269,7 @@ export const getConversationService = async ({
             });
 
 
-    return messages;
+    return messages.map(readableMessage);
 };
 
 
@@ -381,7 +385,7 @@ export const getConversationsService =
 
                 user: otherUser,
 
-                lastMessage: message,
+                lastMessage: readableMessage(message),
 
                 unreadCount,
 

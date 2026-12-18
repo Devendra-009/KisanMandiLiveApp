@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../utils/literalRegex.js";
 import Crop from "./crop.model.js";
 import ApiError from "../../utils/ApiError.js";
 
@@ -5,7 +6,7 @@ export const createCropService = async ({ name }) => {
 
     const existingCrop = await Crop.findOne({
         name: {
-            $regex: new RegExp(`^${name}$`, "i")
+            $regex: new RegExp(`^${escapeRegex(name.slice(0, 120))}$`, "i")
         }
     });
 

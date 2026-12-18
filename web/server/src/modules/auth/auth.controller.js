@@ -33,8 +33,8 @@ const cookieOptions = {
 // WEBSITE AND MOBILE AUTH RESPONSE
 // ==========================================
 
-const sendSession = (req, res, status, message, user) => {
-  const token = generateToken(user._id);
+export const sendSession = (req, res, status, message, user, version = user.sessionVersion) => {
+  const token = generateToken(user._id, version);
   const mobile = req.get("X-Client-Type")?.toLowerCase() === "mobile";
   res.set("Cache-Control", "no-store");
   if (!mobile) res.cookie("token", token, cookieOptions);
@@ -63,7 +63,7 @@ export const login = asyncHandler(async (req, res) => {
   const user = await loginUserService(data);
 
   const loggedIn = await User.findById(user._id).select("-password");
-  return sendSession(req, res, 200, "Login Successful", loggedIn);
+  return sendSession(req, res, 200, "Login Successful", loggedIn, user.sessionVersion);
 });
 
 // ==========================================

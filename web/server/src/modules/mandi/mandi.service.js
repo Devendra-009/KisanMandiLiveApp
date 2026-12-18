@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../utils/literalRegex.js";
 import Mandi from "./mandi.model.js";
 import ApiError from "../../utils/ApiError.js";
 
@@ -40,12 +41,12 @@ export const searchMandisService = async ({ state, district }) => {
 
     const filter = {};
 
-    if (state) {
-        filter.state = new RegExp(state, "i");
+    if (typeof state === "string" && state.trim()) {
+        filter.state = new RegExp(escapeRegex(state.trim().slice(0, 80)), "i");
     }
 
-    if (district) {
-        filter.district = new RegExp(district, "i");
+    if (typeof district === "string" && district.trim()) {
+        filter.district = new RegExp(escapeRegex(district.trim().slice(0, 80)), "i");
     }
 
     filter.isActive = true;

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Alert, Image, Modal, Pressable, Share, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { updateAdmin } from '../services/admin';
 import { contentService, reportReasons } from '../services/content';
 import { useAuthStore } from '../stores/authStore';
 import type { RootStackParamList } from '../types';
@@ -23,7 +24,14 @@ export default function PostDetailScreen({ route, navigation }: Props) {
     onError: error => Alert.alert(copy('Report failed'), copy(error.message)),
   });
   const comments = useQuery({ queryKey: ['comments', postId], queryFn: () => contentService.comments(postId) });
-  const query = useQuery({ queryKey: ['post', postId], queryFn: () => contentService.post(postId) });
+  const isAdmin = me?.role === 'admin';
+  const review = Boolean(route.params.moderation && isAdmin);
+  const query = useQuery({ queryKey: review ? ['post', postId, 'review'] : ['post', postId], queryFn: () => review ? contentService.moderationPost(postId) : contentService.post(postId) });
+  const moderate = useMutation({
+    mutationFn: () => updateAdmin('posts/' + encodeURIComponent(postId) + '/moderate', { status: 'rejected' }),
+    onSuccess: () => { for (const key of ['posts','post','admin','crop-posts','my-posts']) void qc.invalidateQueries({queryKey:[key]}); navigation.goBack(); },
+    onError: error => Alert.alert(copy('Action failed'), error.message),
+  });
   const updateMutation = useMutation({ mutationFn: () => contentService.updatePost(postId, { description: editDescription }), onSuccess: () => { setEditing(false); void qc.invalidateQueries({ queryKey: ['post', postId] }); void qc.invalidateQueries({ queryKey: ['posts'] }); }, onError: e => Alert.alert(copy("Update failed"), (e as Error).message) });
   const deleteMutation = useMutation({ mutationFn: () => contentService.deletePost(postId), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['posts'] }); navigation.goBack(); }, onError: e => Alert.alert('Delete failed', (e as Error).message) });
   const commentMutation = useMutation({ mutationFn: () => contentService.comment(postId, comment.trim()), onSuccess: () => { setComment(''); void qc.invalidateQueries({ queryKey: ['comments', postId] }); }, onError: e => Alert.alert(copy("Comment failed"), (e as Error).message) });
@@ -33,6 +41,10 @@ export default function PostDetailScreen({ route, navigation }: Props) {
     {post.images?.map((uri, i) => <Image key={`${uri}-${i}`} source={{ uri }} style={{ width: '100%', height: 240, borderRadius: 15, marginTop: 12, backgroundColor: COLORS.light }}/>) }
     <Text style={{ fontSize: 22, fontWeight: '900', color: COLORS.primary, marginTop: 14 }}>{catalogName(post.cropName, lang, post.cropNameHi)}</Text><Text style={{ color: COLORS.text, fontSize: 18, fontWeight: '900', marginTop: 4 }}>{post.price ? `₹${post.price} / ${post.priceUnit || copy('quintal')}` : copy('Price not specified')}</Text>{editing ? <><Field value={editDescription} onChangeText={setEditDescription} label={copy("Edit description")} multiline/><Button title={copy("Save changes")} loading={updateMutation.isPending} onPress={() => updateMutation.mutate()}/><Button title={copy("Cancel")} secondary onPress={() => setEditing(false)} style={{ marginTop: 7 }}/></> : <Text style={{ color: COLORS.text, lineHeight: 22, marginTop: 10 }}>{post.description || copy('No description provided.')}</Text>}{post.quantity ? <Text style={styles.subtitle}>{copy('Quantity')}: {post.quantity} {post.quantityUnit || ''}</Text> : null}
     <View style={[styles.row, { gap: 18, marginTop: 16, borderTopWidth: 1, borderColor: COLORS.border, paddingTop: 12, flexWrap: 'wrap' }]}><PostActions post={post}/><Pressable onPress={() => Share.share({ message: `KisanMandi Live: ${post.cropName} ${post.price ? `₹${post.price}/${post.priceUnit || copy('quintal')}` : ''}` })}><Text style={{ color: COLORS.primary, fontWeight: '800' }}>↗ Share</Text></Pressable><Pressable onPress={() => setReportOpen(true)}><Text style={{ color: COLORS.danger, fontWeight: "800" }}>{copy("Report")}</Text></Pressable>{isOwner ? <Pressable onPress={() => { setEditDescription(post.description || ''); setEditing(true); }}><Text style={{ color: COLORS.primary, fontWeight: '800' }}>{copy("Edit")}</Text></Pressable> : null}{isOwner ? <Pressable onPress={() => Alert.alert(copy("Delete post"), 'This action cannot be undone.', [{ text: copy("Cancel"), style: 'cancel' }, { text: copy("Delete"), style: 'destructive', onPress: () => deleteMutation.mutate() }])}><Text style={{ color: COLORS.danger, fontWeight: '800' }}>{copy("Delete")}</Text></Pressable> : null}</View>
+    {isAdmin && <Button title={copy('Remove post as admin')} loading={moderate.isPending}
+      onPress={() => Alert.alert(copy('Remove post'), copy('Remove this post from public view?'), [
+        { text: copy('Cancel'), style: 'cancel' }, { text: copy('Remove'), style: 'destructive', onPress: () => moderate.mutate() },
+      ])}/>}
     <Modal visible={reportOpen} animationType="slide" onRequestClose={() => setReportOpen(false)}>
       <Screen scroll><Header title={copy('Report post')} onBack={() => setReportOpen(false)}/>
         <View style={{ gap: 8 }}>

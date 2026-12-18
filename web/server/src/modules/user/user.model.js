@@ -33,6 +33,11 @@ const userSchema = new mongoose.Schema(
       },
     },
 
+    sessionVersion: { type: Number, default: 0 },
+    resetRequestedAt: { type: Date, select: false },
+    resetDigest: { type: String, select: false },
+    resetExpiresAt: { type: Date, select: false },
+    resetAttempts: { type: Number, select: false },
     password: {
       type: String,
       required: false,

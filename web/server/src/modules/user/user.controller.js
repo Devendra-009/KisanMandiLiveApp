@@ -1,3 +1,5 @@
+import { profileAccess } from "./profileAccess.js";
+import Post from "../post/post.model.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 
@@ -41,10 +43,15 @@ export const getUserProfile =
     asyncHandler(
         async (req, res) => {
 
-            const user =
-                await getProfileService(
-                    req.params.userId
-                );
+            const { profile, visible } = await profileAccess(req.user, req.params.userId);
+            const filter = { farmer: req.params.userId, isActive: true, moderationStatus: "approved" };
+            const [posts, postCount] = visible ? await Promise.all([
+                Post.find(filter).populate("farmer", "fullName profileImage")
+                  .populate("crop", "name nameHi").populate("mandi", "name nameHi district state")
+                  .sort({ createdAt: -1, _id: -1 }).limit(50).lean(),
+                Post.countDocuments(filter),
+            ]) : [[], 0];
+            const user = { ...profile, posts, postCount };
 
             return res.status(200).json(
                 new ApiResponse(

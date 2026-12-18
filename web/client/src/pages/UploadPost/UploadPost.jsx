@@ -17,7 +17,7 @@ export default function UploadPost() {
                     </h1>
 
                     <p className="mt-2 text-gray-500">
-                        Share your crop with buyers across India.
+                        Share your crop with farmers across India.
                     </p>
 
                 </div>

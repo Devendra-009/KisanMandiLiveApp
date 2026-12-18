@@ -7,6 +7,7 @@ import {
     createPost,
     getAllPosts,
     getPostById,
+    getMyPosts,
     updatePost,
     deletePost,
     likePost,
@@ -21,6 +22,7 @@ const router = express.Router();
 
 router.get("/", getAllPosts);
 
+router.get("/mine", authMiddleware, getMyPosts);
 router.get("/:id", getPostById);
 
 router.post(

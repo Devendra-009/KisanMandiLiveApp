@@ -1,5 +1,4 @@
 import express from "express";
-import mongoose from "mongoose";
 import path from "path";
 import cors from "cors";
 import helmet from "helmet";
@@ -20,7 +19,6 @@ import newsRoutes from "./modules/news/news.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
 import searchRoutes from "./modules/search/search.routes.js";
 import reportRoutes from "./modules/report/report.routes.js";
-import aiRoutes from "./modules/ai/ai.routes.js";
 import errorHandler from "./middleware/error.middleware.js";
 import { requestId, verifyRequestOrigin } from "./middleware/requestSecurity.middleware.js";
 import { generalLimiter } from "./middleware/rateLimiters.js";
@@ -31,7 +29,8 @@ const origins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || "http://lo
   .map((value) => value.trim())
   .filter(Boolean);
 
-app.set("trust proxy", 1);
+app.set("trust proxy", process.env.TRUST_PROXY_HOPS === "1" || process.env.RENDER ? 1 : false);
+app.set("query parser", "simple");
 app.disable("x-powered-by");
 app.use(requestId);
 
@@ -56,7 +55,9 @@ app.use(
   })
 );
 
-app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+morgan.token("request-path", req => req.path);
+app.use(morgan(":method :request-path :status :response-time ms"));
+app.use("/api", generalLimiter);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser());
@@ -73,16 +74,10 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.get("/api/ready", (_req, res) => {
-  const ready = mongoose.connection.readyState === 1;
-  
-  res.status(ready ? 200 : 503).json({
-    success: ready,
-    status: ready ? "ready" : "not_ready",
-    timestamp: new Date().toISOString()
-  });
+  const ready = Boolean(process.env.MONGODB_URI);
+  res.status(ready ? 200 : 503).json({ success: ready, status: ready ? "ready" : "not_ready" });
 });
 
-app.use("/api", generalLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/posts", postRoutes);
@@ -96,7 +91,9 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/search", searchRoutes);
 app.use("/api/reports", reportRoutes);
-app.use("/api/ai", aiRoutes);
+if (process.env.ENABLE_WEB_AI === "true") {
+  app.use("/api/ai", (await import("./modules/ai/ai.routes.js")).default);
+}
 
 app.get("/", (_req, res) => {
   res.json({ success: true, message: "🌾 Kisan Mandi Live API is running" });

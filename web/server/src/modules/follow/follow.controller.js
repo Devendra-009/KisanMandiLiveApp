@@ -1,3 +1,5 @@
+import { profileAccess } from "../user/profileAccess.js";
+import ApiError from "../../utils/ApiError.js";
 import Follow from "./follow.model.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/ApiResponse.js";
@@ -177,6 +179,7 @@ export const getFollowers =
     asyncHandler(
         async (req, res) => {
 
+            if (!(await profileAccess(req.user, req.params.userId)).visible) throw new ApiError(403, "This profile is private.");
             const followers =
                 await getFollowersService(
                     req.params.userId
@@ -202,6 +205,7 @@ export const getFollowing =
     asyncHandler(
         async (req, res) => {
 
+            if (!(await profileAccess(req.user, req.params.userId)).visible) throw new ApiError(403, "This profile is private.");
             const following =
                 await getFollowingService(
                     req.params.userId

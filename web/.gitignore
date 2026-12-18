@@ -4,3 +4,11 @@ dist
 build
 coverage
 .vscode/settings.json
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.jks
+*.keystore
+*.p12

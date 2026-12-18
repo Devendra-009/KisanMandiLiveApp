@@ -36,7 +36,7 @@ function loadGoogleScript() {
 }
 
 export default function GoogleSignInButton({
-  role = "buyer",
+  role = "farmer",
   label = "Continue with Google",
 }) {
   const containerRef = useRef(null);

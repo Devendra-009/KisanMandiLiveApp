@@ -24,9 +24,9 @@ export interface ChatMessage { _id?: string; id?: string; senderId?: string; tex
 export interface AppNotification { _id: string; title?: string; message?: string; type?: string; read?: boolean; createdAt?: string; }
 export interface ApiEnvelope<T> { success?: boolean; message?: string; data?: T; [key: string]: unknown; }
 export type RootStackParamList = {
-  MainTabs: undefined; Profile: undefined; Login: undefined; Register: undefined; ForgotPassword: undefined; MandiDetail: { mandiId: string };
-  PostDetail: { postId: string }; UserProfile: { userId: string }; ChatDetail: { conversationId: string; title?: string };
-  Notifications: undefined; AIAssistant: undefined; Settings: undefined; CropDetail: { cropId: string; cropName?: string };
+  MainTabs: undefined; Profile: undefined; MyPosts: undefined; Login: undefined; Register: undefined; ForgotPassword: undefined; MandiDetail: { mandiId: string };
+  PostDetail: { postId: string; moderation?: boolean }; UserProfile: { userId: string }; ChatDetail: { conversationId: string; title?: string };
+  Notifications: undefined; Settings: undefined; CropDetail: { cropId: string; cropName?: string };
   AdminPanel: undefined; Followers: { userId: string; mode: 'followers' | 'following' };
 };
 export type MainTabParamList = { Home: undefined; Mandi: undefined; Create: undefined; Chat: undefined; News: undefined };

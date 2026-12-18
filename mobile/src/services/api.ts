@@ -10,7 +10,7 @@ export const api = axios.create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOU
   headers: { Accept: 'application/json', 'X-Client-Type': 'mobile', 'Content-Type': 'application/json' } });
 
 api.interceptors.request.use(async (config) => {
-  const token = await SecureStore.getItemAsync(TOKEN_KEY);
+  const token = await tokenStorage.get();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -21,10 +21,22 @@ api.interceptors.response.use((response) => response, async (error: AxiosError) 
   return Promise.reject(toAppError(error));
 });
 
+let sessionToken: Promise<string | null> | undefined;
 export const tokenStorage = {
-  get: () => SecureStore.getItemAsync(TOKEN_KEY),
-  set: (token: string) => SecureStore.setItemAsync(TOKEN_KEY, token),
-  clear: () => SecureStore.deleteItemAsync(TOKEN_KEY)
+  get() {
+    return sessionToken ??= SecureStore.getItemAsync(TOKEN_KEY).catch(error => {
+      sessionToken = undefined;
+      throw error;
+    });
+  },
+  async set(token: string) {
+    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    sessionToken = Promise.resolve(token);
+  },
+  async clear() {
+    sessionToken = Promise.resolve(null);
+    await SecureStore.deleteItemAsync(TOKEN_KEY);
+  }
 };
 
 export async function request<T>(config: AxiosRequestConfig): Promise<T> {

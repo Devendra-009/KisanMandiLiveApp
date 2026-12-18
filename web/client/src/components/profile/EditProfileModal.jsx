@@ -1,3 +1,4 @@
+import LocationFields from "@/components/LocationFields";
 import { useState } from "react";
 import { X } from "lucide-react";
 
@@ -156,21 +157,7 @@ export default function EditProfileModal({
                             className="rounded-xl border p-3"
                         />
 
-                        <input
-                            name="district"
-                            value={form.district}
-                            onChange={handleChange}
-                            placeholder="District"
-                            className="rounded-xl border p-3"
-                        />
-
-                        <input
-                            name="state"
-                            value={form.state}
-                            onChange={handleChange}
-                            placeholder="State"
-                            className="rounded-xl border p-3"
-                        />
+                        <LocationFields state={form.state} district={form.district} onChange={(state, district) => setForm(current => ({...current,state,district}))}/>
 
                         <input
                             name="farmSize"

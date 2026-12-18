@@ -1,3 +1,4 @@
+import { unlink } from "node:fs/promises";
 import asyncHandler from "../../utils/asyncHandler.js";
 import mongoose from "mongoose";
 import Post from "./post.model.js";
@@ -27,23 +28,14 @@ import {
 // ================= CREATE POST =================
 
 export const createPost = asyncHandler(async (req, res) => {
-    const validatedData = createPostSchema.parse(req.body);
-
     const imageFiles = req.files || [];
-
-    const post = await createPostService({
-        ...validatedData,
-        images: imageFiles,
-        farmer: req.user._id,
-    });
-
-    res.status(201).json(
-        new ApiResponse(
-            201,
-            "Post Created Successfully",
-            post
-        )
-    );
+    try {
+        const validatedData = createPostSchema.parse(req.body);
+        const post = await createPostService({ ...validatedData, images: imageFiles, farmer: req.user._id });
+        res.status(201).json(new ApiResponse(201, "Post Created Successfully", post));
+    } finally {
+        await Promise.allSettled(imageFiles.map(file => unlink(file.path)));
+    }
 });
 
 // ================= GET ALL POSTS =================
@@ -63,7 +55,7 @@ export const getAllPosts = asyncHandler(async (req, res) => {
 export const getPostById = asyncHandler(async (req, res) => {
     const { id } = req.params;
     if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid post ID");
-    const post = await Post.findOne({ _id: id, isActive: true, moderationStatus: "approved" })
+    const post = await Post.findOne({ _id: id, isActive: true, moderationStatus: "approved" }).select("-moderationNote")
         .populate("farmer", "fullName profileImage role isVerifiedFarmer")
         .populate("crop", "name nameHi category image")
         .populate("mandi", "name nameHi district state address");
@@ -74,21 +66,25 @@ export const getPostById = asyncHandler(async (req, res) => {
 // ================= UPDATE POST =================
 
 export const updatePost = asyncHandler(async (req, res) => {
-    const validatedData = updatePostSchema.parse(req.body);
+    try {
+        const validatedData = updatePostSchema.parse(req.body);
 
-    const post = await updatePostService(
-        req.params.id,
-        req.user._id,
-        validatedData
-    );
+        const post = await updatePostService(
+            req.params.id,
+            req.user._id,
+            validatedData
+        );
 
-    res.status(200).json(
-        new ApiResponse(
-            200,
-            "Post updated successfully",
-            post
-        )
-    );
+        res.status(200).json(
+            new ApiResponse(
+                200,
+                "Post updated successfully",
+                post
+            )
+        );
+    } finally {
+        await Promise.allSettled((req.files || []).map(file => unlink(file.path)));
+    }
 });
 
 // ================= DELETE POST =================
@@ -205,4 +201,12 @@ export const getSavedPosts = asyncHandler(async (req, res) => {
             posts
         )
     );
+});
+export const getMyPosts = asyncHandler(async (req, res) => {
+    const page = Math.min(1000, Math.max(1, Math.floor(Number(req.query.page)) || 1));
+    const size = 20;
+    const posts = await Post.find({ farmer: req.user._id, isActive: true }).select("-moderationNote")
+        .populate("crop", "name nameHi").populate("mandi", "name nameHi")
+        .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * size).limit(size + 1).lean();
+    res.json(new ApiResponse(200, "Your posts", { posts: posts.slice(0, size), nextPage: posts.length > size && page < 1000 ? page + 1 : undefined }));
 });

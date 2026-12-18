@@ -100,7 +100,6 @@ export default function HomeScreen() {
       <View style={{ flex: 1 }}><Text style={{ color: COLORS.primary, fontWeight: '900', fontSize: 19 }}>{t('appName', lang)}</Text>
         <Text style={styles.small}>{t('tagline', lang)}</Text></View>
       <View style={[styles.row, { gap: 10 }]}>
-        <Pressable onPress={() => navigation.navigate('AIAssistant')}><Text style={styles.label}>{copy("AI")}</Text></Pressable>
         <Pressable onPress={() => navigation.navigate('Notifications')}><Text style={styles.label}>{copy("Alerts")}</Text></Pressable>
         <Pressable accessibilityLabel={copy("Profile")} onPress={() => navigation.navigate('Profile')}>
           <Avatar uri={user?.profileImage} name={user?.name} size={34}/>

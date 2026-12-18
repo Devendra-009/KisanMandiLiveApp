@@ -10,7 +10,7 @@ export const loginUser = async (data) => {
   return response.data;
 };
 
-export const loginWithGoogle = async ({ credential, role = "buyer" }) => {
+export const loginWithGoogle = async ({ credential, role = "farmer" }) => {
   if (!credential) throw new Error("Google credential is missing.");
   const response = await api.post("/auth/google", { credential, role });
   return response.data;

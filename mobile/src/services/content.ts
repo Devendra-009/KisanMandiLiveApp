@@ -16,8 +16,18 @@ export const contentService = {
   async posts(params: Record<string, unknown> = {}): Promise<CropPost[]> {
     const { data } = await api.get(API_ROUTES.posts.list, { params }); return asArray(data).map(normalizePost);
   },
+  async myPosts(page: number, signal: AbortSignal): Promise<PostPage> {
+    const { data } = await api.get('/posts/mine', { params: { page }, signal });
+    const result = unwrap<{ posts: unknown[]; nextPage?: number }>(data);
+    return { posts: result.posts.map(normalizePost), nextPage: result.nextPage };
+  
+  },
+  async moderationPost(id: string): Promise<CropPost> {
+    const { data } = await api.get('/admin/posts/' + encodeURIComponent(id));
+    return normalizePost(unwrap(data));
+  },
   async post(id: string): Promise<CropPost> { const { data } = await api.get(API_ROUTES.posts.detail(id)); return normalizePost(dataOf(data)); },
-  async createPost(input: { crop: string; mandi: string; description?: string; price: string; quantity?: string; quality: string; images: Array<{uri:string;name:string;type:string}> }): Promise<CropPost> {
+  async createPost(input: { crop?: string; mandi: string; description?: string; price: string; quantity?: string; quality: string; images: Array<{uri:string;name:string;type:string}> }): Promise<CropPost> {
     if (input.images.length > MAX_IMAGE_COUNT) throw new Error(`You can upload up to ${MAX_IMAGE_COUNT} images per post.`);
     const form = new FormData();
     const { images, ...fields } = input;
@@ -89,7 +99,6 @@ export const contentService = {
   },
   async notifications(): Promise<AppNotification[]> { const { data } = await api.get(API_ROUTES.notifications.list); return asArray(data); },
   async readNotification(id: string) { await api.patch(API_ROUTES.notifications.read(id)); },
-  async identifyCrop(image: {uri: string; name: string; type: string}) { const form = new FormData(); form.append('image', { uri: image.uri, name: image.name, type: image.type } as any); const { data } = await api.post(API_ROUTES.ai.cropPrediction, form, { headers: { 'Content-Type': 'multipart/form-data' } }); return dataOf(data); },
   async reports() { const { data } = await api.get(API_ROUTES.moderation.reports); return asArray(data); },
   async resolveReport(id: string, status: string) { const { data } = await api.patch(API_ROUTES.moderation.resolveReport(id), { status }); return dataOf(data); }
 };

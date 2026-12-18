@@ -18,9 +18,10 @@ const messageSchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true,
-            maxlength: 2000,
+            maxlength: 12000,
         },
 
+        messageEncrypted: { type: Boolean, default: false },
         isRead: {
             type: Boolean,
             default: false,
